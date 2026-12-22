@@ -86,21 +86,23 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:10px 0 0}
 <body>
 <header>
   <h1>FY2026 Lead Funnel: Which Campaigns Turn Interest into Pipeline</h1>
-  <p>Marketing Qualified Lead (MQL) to Business Accepted Lead (BAL) to Sales Qualified Lead (SQL), by campaign source, January to November 2026.</p>
+  <p>Marketing Qualified Lead (MQL) to Business Accepted Lead (BAL) to Sales Qualified Lead (SQL, meaning a sales meeting has been booked), by campaign source, January to December 2026 (December through the 22nd).</p>
   <div class="controls">
     <div><label>Time period</label>
       <div class="seg" id="presets">
-        <button data-p="mature" class="on">Jan to Sep (matured)</button>
-        <button data-p="all">Jan to Nov (full year)</button>
+        <button data-p="all" class="on">Jan to Nov</button>
+        <button data-p="ytd" title="Includes partial December, pulled Dec 22">Jan to Dec 22</button>
+        <button data-p="h1">H1</button>
+        <button data-p="h2" title="Includes partial December, pulled Dec 22">H2</button>
         <button data-p="q3">Q3 only</button>
-        <button data-p="recent">Last 3 months</button>
+        <button data-p="q4" title="Includes partial December, pulled Dec 22">Q4 only</button>
       </div></div>
     <div><label>Custom range</label>
       <select id="from"></select> to <select id="to"></select></div>
   </div>
 </header>
 <main>
-  <div class="note"><b>How to read this:</b> Rates are weighted by lead volume, so busy months count more than quiet ones. SQL counts are estimated from BAL counts and BAL to SQL rates. October and November BAL to SQL rates look low across <i>every</i> channel, which usually means recent BALs have not had time to be worked, so the default view stops at September. Small sources (Non-SaaS, Unknown) have too few leads to judge. See the data notes at the bottom.</div>
+  <div class="note"><b>How to read this:</b> Every ratio is a stage-to-stage ratio from monthly stage counts, so it can be reproduced in HubSpot or Salesforce. Over a period, MQL to BAL is total BALs divided by total MQLs, and SQLs per 100 BALs is total SQLs divided by total BALs. It can pass 100 because SQLs are counted in the month they are created. <b>December is partial</b> (data pulled December 22), so it is excluded from the default view and marked with an asterisk. Choose "Jan to Dec 22", H2 or Q4 only to include it. Small sources (Non-SaaS, Unknown) have too few leads to judge. See the data notes at the bottom.</div>
 
   <div class="chips" id="chips"><span style="font-size:13px;font-weight:700;margin-right:4px">Campaign sources:</span></div>
 
@@ -108,13 +110,13 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:10px 0 0}
 
   <div class="card">
     <h2>The funnel at a glance</h2>
-    <p class="sub">Leads from the selected sources across the selected months.</p>
+    <p class="sub">Monthly stage counts added up over the selected months. The ratios are each bar divided by the one above it.</p>
     <div class="funnel" id="funnel"></div>
   </div>
 
   <div class="card">
     <h2>Where each campaign lands</h2>
-    <p class="sub">Right means more MQLs become BALs. Higher means more BALs become SQLs. Bubble size is MQL volume. Top right is where you want campaigns to be. Bottom right is where leads are accepted, then stall.</p>
+    <p class="sub">Right means more MQLs become BALs. Higher means more SQLs per BAL. Bubble size is MQL volume. Top right is where you want campaigns to be. Bottom right is where leads are accepted, then stall.</p>
     <div id="quad"></div>
   </div>
 
@@ -133,81 +135,84 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:10px 0 0}
   </div>
 
   <div class="grid2">
-    <div class="card"><h2>Step 1: MQL to BAL</h2><p class="sub">Share of MQLs that Sales Development accepts. Higher is better.</p><div id="rankA"></div></div>
-    <div class="card"><h2>Step 2: BAL to SQL</h2><p class="sub">Share of accepted leads that become qualified opportunities. Short bars show where leads drop out.</p><div id="rankB"></div></div>
+    <div class="card"><h2>Step 1: MQL to BAL</h2><p class="sub">BALs as a share of MQLs: how many leads Sales Development accepts. Higher is better.</p><div id="rankA"></div></div>
+    <div class="card"><h2>Step 2: SQLs per 100 BALs</h2><p class="sub">SQLs created for every 100 BALs worked. It can pass 100 when SQLs come from earlier BALs. Short bars show where leads drop out.</p><div id="rankB"></div></div>
   </div>
 
   <div class="card">
     <h2>How performance has moved month by month</h2>
-    <p class="sub">Spot campaigns that are improving or fading. The shaded band is the selected time period. Choose a single campaign to see its months with a connected trend line, or pick All campaigns to compare them. Hover a bar for the value.</p>
+    <p class="sub">Monthly lead volumes by stage. Spot campaigns that are growing or shrinking. The shaded band is the selected time period. Choose a single campaign to see its months with a connected trend line, or pick All campaigns to compare them. Hover a bar for the value.</p>
     <div class="tabs ctabs" id="trendCh"></div><br>
-    <div class="tabs" id="trendTabs"><button data-m="a" class="on">MQL to BAL</button><button data-m="b">BAL to SQL</button><button data-m="m">MQL volume</button><button data-m="q">SQLs (est.)</button></div>
+    <div class="tabs" id="trendTabs"><button data-m="m" class="on">MQLs</button><button data-m="l">BALs</button><button data-m="q">SQLs</button></div>
     <div id="trend"></div>
+    <p class="sub" style="margin:6px 0 0;font-size:12px">* December is partial (through Dec 22) and its recent leads are still maturing.</p>
     <div class="legend" id="trendLegend" style="margin-top:8px"></div>
   </div>
 
   <div class="card">
     <h2>Month by month heatmap</h2>
-    <p class="sub">Darker means higher. Blank means no leads or no data that month. Faded months are outside the selected period.</p>
-    <div class="tabs" id="heatTabs"><button data-m="a" class="on">MQL to BAL</button><button data-m="b">BAL to SQL</button><button data-m="m">MQLs</button><button data-m="l">BALs</button><button data-m="q">SQLs (est.)</button></div>
+    <p class="sub">Darker means higher. MQL to BAL is each month's BALs divided by that month's MQLs. BAL to SQL is each month's SQLs divided by that month's BALs, so it can pass 100% and swings in small months. The Period column uses totals for the selected months. Blank means no leads that month. Faded months are outside the selected period.</p>
+    <div class="tabs" id="heatTabs"><button data-m="a" class="on">MQL to BAL</button><button data-m="b">BAL to SQL</button><button data-m="m">MQLs</button><button data-m="l">BALs</button><button data-m="q">SQLs</button></div>
     <div id="heat" style="overflow-x:auto"></div>
+    <p class="sub" style="margin:6px 0 0;font-size:12px">* December is partial (through Dec 22) and its recent leads are still maturing.</p>
   </div>
 
   <div class="card">
     <h2>What the data is telling us</h2>
-    <p class="sub">Findings below are based on January to September, volume weighted.</p>
+    <p class="sub">Findings below cover January to November, using monthly stage counts. December is too early to read.</p>
     <div class="insights">
       <div class="ins"><span class="tag">Strongest</span><h3>Demo Request is the pipeline engine</h3>
-        <p>5,104 MQLs produced about 2,274 SQLs, which is 62% of all SQLs from 28% of the BALs Sales worked. About 91% of Demo Request BALs become SQLs. Newsletter Sign Up is the most efficient per lead (46 SQLs per 100 MQLs), but at 1,008 MQLs it is a fraction of the volume.</p></div>
-      <div class="ins bad"><span class="tag">Biggest leak</span><h3>Content Download fills Sales' queue, not the pipeline</h3>
-        <p>7,024 MQLs became 3,602 BALs, which is 40% of every BAL Sales received. Only about 215 became SQLs (6% of all SQLs). The BAL to SQL rate has slid from about 9% in January to 1 to 2% by September.</p></div>
-      <div class="ins bad"><span class="tag">Leak</span><h3>Content and Webinar together: over half the work, under a tenth of the pipeline</h3>
-        <p>The two sources account for 4,707 of 8,900 BALs (53%) but only about 322 of 3,689 SQLs (9%). Webinar adds 1,105 BALs for 107 SQLs. Moving these into a nurture track before handoff could free Sales capacity for Demo Request, Contact Us and Newsletter leads.</p></div>
+        <p>5,276 MQLs produced 2,725 SQLs, which is 61% of all SQLs from 28% of the BALs Sales worked. It created about 94 SQLs per 100 BALs. Newsletter Sign Up is just as efficient per lead (about 52 SQLs per 100 MQLs for both), but at 1,032 MQLs it is a fraction of the volume.</p></div>
+      <div class="ins"><span class="tag">Biggest opportunity</span><h3>Content Download: quality leads are reaching BAL, and converting more of them to SQL is the biggest lift</h3>
+        <p>Content Download leads are reaching BAL at a strong rate: 59% of 7,166 MQLs became BALs, which is 42% of every BAL Sales received. The gap is the next step. Only 282 of those became SQLs (6% of all SQLs), and BAL to SQL has slipped from about 10% in the first half to about 4% since July. <b>Improving that conversion would lift pipeline at today's lead volume, and the gain would grow as lead volume does.</b> Getting back to the first-half rate would mean roughly 430 SQLs instead of 282. Average MRR for Low Queue leads is also higher than for High Queue leads (per the team, not in the data loaded here), so each extra conversion is worth more than the SQL count alone suggests.</p></div>
+      <div class="ins"><span class="tag">Opportunity</span><h3>Content and Webinar together: half the work, under a tenth of the pipeline</h3>
+        <p>The two sources account for 5,309 of 10,240 BALs (52%) but only 418 of 4,439 SQLs (9%). Webinar adds 1,055 BALs for 136 SQLs. Because they are so large a share of what Sales works, better follow-up on these leads, with faster outreach and more consistent cadence, is the biggest lever for adding pipeline.</p></div>
       <div class="ins bad"><span class="tag">Rethink</span><h3>"High Intent" is not behaving like high intent</h3>
-        <p>1,766 MQLs (the fourth largest source by MQLs) produced only 27 SQLs, or 1.5 per 100 MQLs. Its BAL rate fell from 33% in January to 7% in August. November jumped to 42%, but only 1% of those BALs have converted so far. The scoring rules behind this label are worth a review.</p></div>
-      <div class="ins"><span class="tag">Growing</span><h3>Contact Us is small but scaling and converting</h3>
-        <p>Monthly MQLs grew from about 40 in spring to 165 in October. About 91% of its BALs become SQLs (95% in Q3), and its MQL to BAL rate rose from about 22% in the first half to about 38% since July. Every added lead here is close to pipeline.</p></div>
+        <p>2,110 MQLs produced only 48 SQLs, about 2 per 100 MQLs. Its MQL to BAL rate fell from 31% in January to 8% in August. Then in November, 64% of its MQLs became BALs (121 BALs, about 4 times a typical month), but only about 10 SQLs came from every 100 BALs. More Sales work for the same low yield. The scoring rules behind this label are currently under review.</p></div>
+      <div class="ins"><span class="tag">Growing</span><h3>Contact Us is small but scaling</h3>
+        <p>Monthly MQLs grew from about 20 in the first half to 120 in October and 67 in November. Its MQL to BAL rate rose from 32% in the first half to 48% since July. From June to September it created about 98 SQLs per 100 BALs, which fell to about 46 in October and 45 in November.</p></div>
       <div class="ins"><span class="tag">Event driven</span><h3>Trade Show is lumpy, and follow-up is the lever</h3>
-        <p>Volume spikes with events: 2,188 MQLs from March to May and 414 in September. Only 22% are accepted as BALs, but 72% of those become SQLs. The MQL to BAL rate has climbed from 13% in August to 33% in October and 49% in November, which suggests follow-up is improving.</p></div>
-      <div class="ins watch"><span class="tag">Watch</span><h3>October and November BAL to SQL dropped everywhere</h3>
-        <p>Across all sources, BAL to SQL fell from 28 to 59% in earlier months to 19% in October and 15% in November. Even Demo Request fell from 96% in September to 54% and 31%. A drop this uniform points to timing (recent BALs not yet worked) or Sales capacity, not campaign quality. Re-check in 30 to 45 days.</p></div>
+        <p>Volume spikes with events: 2,048 MQLs from March to May and 385 in September. Only 23% become BALs, but it creates about 81 SQLs per 100 BALs. The MQL to BAL rate has climbed from 13% in August to 27% in October and 65% in November, though monthly volumes are small (52 to 66 MQLs), which suggests follow-up is improving.</p></div>
+      <div class="ins watch"><span class="tag">Watch</span><h3>October and November pipeline fell sharply</h3>
+        <p>SQLs created fell from about 447 a month (January to September) to 235 in October and 180 in November. SQLs per 100 BALs dropped from about 48 to 19 in October and 25 in November. Demo Request went from about 106 per 100 BALs in September to 60 and 43. SQLs are counted in the month they are created, so catch-up from earlier BALs is already included, which makes a pure timing effect less likely. Capacity and lead handling are worth checking.</p></div>
+      <div class="ins watch"><span class="tag">Watch</span><h3>Demo Request: more leads accepted, fewer meetings booked</h3>
+        <p>MQL to BAL rose to 66% in October and 71% in November, against 43% to 60% earlier. But SQLs per 100 BALs fell to 60 and 43, against 91 to 114 through September. End to end, that is about 40 SQLs per 100 MQLs in October and 30 in November, versus about 64 in September. Worth checking whether acceptance rules changed, or whether accepted leads are still waiting to get a sales meeting booked.</p></div>
       <div class="ins watch"><span class="tag">Data quality</span><h3>Non-SaaS and Unknown are too small to read</h3>
-        <p>289 and 41 MQLs respectively for January to September. Unknown has never produced an SQL, which also points to missing campaign tracking on those leads.</p></div>
+        <p>336 and 86 MQLs respectively for January to November. Ratios swing widely from month to month. Unknown leads have no campaign source, which also points to missing tracking.</p></div>
     </div>
-    <h2 style="margin-top:20px;font-size:16px">Suggested next steps</h2>
+    
+<h2 style="margin-top:20px;font-size:16px">Suggested next steps</h2>
     <ul class="next">
-      <li>Put Content Download and Webinar leads into a nurture path before BAL handoff, then measure whether BAL to SQL and Sales capacity improve.</li>
-      <li>Review High Intent scoring criteria and the Newsletter acceptance rule with Sales Development.</li>
-      <li>Confirm with Sales Operations whether the October and November drop is timing or capacity.</li>
-      <li>Invest in what works: Demo Request, Contact Us and Newsletter convert at 80 to 95% once accepted.</li>
+      <li>Improve follow-up on Content Download leads first (speed to contact, outreach cadence, talk track), then test the same on Webinar, and track BAL to SQL for each month after the change.</li>
+      <li>Feed these findings, including what changed in November, into the High Intent scoring review already under way, and review the Newsletter acceptance rule with Sales Development.</li>
+      <li>Investigate the October and November drop with Sales Operations: check Demo Request acceptance rules, lead routing, follow-up speed and capacity.</li>
+      <li>Invest in what works: Demo Request, Contact Us and Newsletter produced 75 to 94 SQLs per 100 BALs over the year, as long as Sales has time to work them.</li>
       <li>Fix source tagging so "Unknown" MQLs can be attributed.</li>
     </ul>
   </div>
 
   <div class="card glossary">
-    <b>Glossary.</b> <b>MQL</b>: a lead marketing has scored as ready for a closer look. <b>BAL</b>: a lead the business (Sales Development) has accepted to work. <b>SQL</b>: a lead Sales has qualified as a real opportunity. <b>Per 100 MQLs</b> = MQL to BAL rate multiplied by BAL to SQL rate, applied to 100 leads.<br><br>
-    <b>Data notes.</b> MQL to BAL rates come from the conversion report and are weighted by monthly MQL counts. BAL to SQL rates are weighted by monthly BAL counts. SQL counts are estimated as BAL count multiplied by BAL to SQL rate, rounded. The cohort count files and the MQL to BAL rate report do not tie out exactly in about a quarter of months (for example, Webinar in February shows 183 MQLs and 1 BAL in the counts, but a 44% rate in the report), most likely because the files are counted by different dates. Funnel totals use the count files, and per-source MQL to BAL rates use the conversion report, so small differences between them are expected.
+    <b>Glossary.</b> <b>MQL</b>: a lead marketing has scored as ready for a closer look. <b>BAL</b>: a lead the business (Sales Development) has accepted to work. <b>SQL</b>: a lead with a sales meeting booked after a discovery call. The meeting may not have taken place yet. <b>SQLs per 100 MQLs</b> = total SQLs divided by total MQLs, times 100. <b>SQLs per 100 BALs</b> = total SQLs divided by total BALs, times 100.<br><br>
+    <b>Data notes.</b> Every ratio on this page is a stage-to-stage ratio calculated from monthly stage counts over the selected period: MQLs counted in the month they became MQLs, BALs in the month they became BALs, and SQLs in the month they became SQLs. MQL to BAL is total BALs divided by total MQLs. SQLs per 100 BALs is total SQLs divided by total BALs. SQLs per 100 MQLs is total SQLs divided by total MQLs. These are the same counts available in HubSpot and Salesforce, so any figure can be reproduced from either system. They are not cohort conversion rates, which follow a month's leads forward through the funnel. Because each stage is counted in its own month, SQLs per 100 BALs can pass 100 when SQLs come from BALs created in earlier months or skip the BAL stage, and single months can swing when volumes are small or lumpy. Totals over several months are more reliable than any one month. December is partial (through December 22).
   </div>
-  <footer>Sources: FY2026 Monthly MQL to BAL Conversion, BAL to SQL Conversion, MQL Cohort Counts and BAL Cohort Counts reports.</footer>
+  <footer>Sources: FY2026 Monthly MQL, BAL and SQL stage counts (re-pulled December 22, 2026).</footer>
 </main>
 
 <script>
-const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec*'];
 const CH=["Contact Us", "Content Download", "Demo Request", "High Intent", "Newsletter Sign Up", "Non-SaaS", "Trade Show", "Unknown", "Webinar"];
 const COLORS={'Contact Us':'#009CB6','Content Download':'#DE754C','Demo Request':'#141B4D','High Intent':'#FFC658','Newsletter Sign Up':'#004F59','Non-SaaS':'#8E8E8C','Trade Show':'#65AEC1','Unknown':'#7C2629','Webinar':'#8a5fb0'};
-const MQL={"Contact Us": [33, 41, 33, 42, 38, 22, 60, 94, 78, 165, 87], "Content Download": [691, 795, 806, 755, 407, 933, 1453, 829, 355, 1138, 385], "Demo Request": [853, 600, 566, 555, 565, 503, 471, 573, 418, 517, 286], "High Intent": [101, 96, 100, 181, 248, 242, 285, 246, 267, 260, 217], "Newsletter Sign Up": [124, 115, 121, 135, 105, 114, 101, 109, 84, 131, 30], "Non-SaaS": [3, 7, 5, 4, 9, 61, 79, 73, 48, 92, 4], "Trade Show": [2, 84, 563, 744, 881, 96, 67, 54, 414, 58, 75], "Unknown": [6, 6, 3, 4, 5, 1, 3, 11, 2, 2, 0], "Webinar": [12, 183, 619, 11, 544, 320, 291, 184, 18, 38, 39]}, BAL={"Contact Us": [6, 9, 13, 9, 3, 5, 16, 37, 32, 66, 38], "Content Download": [215, 470, 445, 376, 184, 556, 747, 424, 185, 747, 241], "Demo Request": [360, 280, 309, 291, 265, 246, 226, 297, 215, 272, 156], "High Intent": [32, 29, 25, 28, 40, 51, 37, 20, 25, 40, 92], "Newsletter Sign Up": [77, 65, 75, 89, 60, 69, 63, 46, 34, 76, 19], "Non-SaaS": [1, 4, 3, 3, 1, 9, 8, 15, 7, 26, 1], "Trade Show": [0, 9, 159, 263, 57, 17, 8, 7, 132, 15, 43], "Unknown": [1, 0, 1, 1, 0, 0, 0, 2, 1, 1, 0], "Webinar": [1, 1, 461, 4, 267, 139, 95, 131, 6, 10, 14]}, RA={"Contact Us": [0.1818, 0.2195, 0.3939, 0.2143, 0.0789, 0.2273, 0.35, 0.383, 0.359, 0.4424, 0.3563], "Content Download": [0.3126, 0.5962, 0.5459, 0.4967, 0.5184, 0.5691, 0.523, 0.5042, 0.5211, 0.6687, 0.5924], "Demo Request": [0.4314, 0.4617, 0.53, 0.5225, 0.4655, 0.4811, 0.5265, 0.5226, 0.5024, 0.559, 0.4637], "High Intent": [0.3267, 0.3021, 0.24, 0.1602, 0.1573, 0.2066, 0.1439, 0.0691, 0.0936, 0.1609, 0.4194], "Newsletter Sign Up": [0.6452, 0.5478, 0.6198, 0.6519, 0.6, 0.5877, 0.6733, 0.3853, 0.3929, 0.6183, 0.4483], "Non-SaaS": [0.3333, 0.5714, 0.6, 0.75, 0.1111, 0.1475, 0.1013, 0.2055, 0.1458, 0.2826, 0.25], "Trade Show": [0, 0.1071, 0.2824, 0.3575, 0.0613, 0.1771, 0.1194, 0.1296, 0.3237, 0.3276, 0.4933], "Unknown": [0.1667, 0, 0.3333, 0.25, 0, 0, 0, 0.1818, 0.5, 0.5, null], "Webinar": [0.0833, 0.4426, 0.6171, 0.2727, 0.4945, 0.4344, 0.4897, 0.4511, 0.2778, 0.2632, 0.359]}, RB={"Contact Us": [0.6667, 0.8889, 0.8462, 0.7778, 0.6667, 1, 0.9375, 0.9459, 0.9688, 0.4848, 0.2895], "Content Download": [0.0884, 0.1, 0.0989, 0.0665, 0.0489, 0.0432, 0.0385, 0.0377, 0.0108, 0.0199, 0], "Demo Request": [0.8639, 0.8786, 0.9191, 0.8247, 0.8943, 0.9878, 0.969, 0.9664, 0.9628, 0.5404, 0.3125], "High Intent": [0.1563, 0.2069, 0.08, 0.0357, 0.1, 0.098, 0.1081, 0, 0, 0.0488, 0.0109], "Newsletter Sign Up": [0.7792, 0.8, 0.8667, 0.809, 0.8, 0.7681, 0.8413, 0.8261, 0.7353, 0.5, 0.5263], "Non-SaaS": [1, 1, 1, 0.6667, 0, 0.2222, 0.25, 0, 0.1429, 0, 0], "Trade Show": [null, 1, 0.5157, 0.7757, 0.7018, 0.8235, 0.875, 0.5714, 0.8106, 0.2667, 0.4186], "Unknown": [0, null, 0, 0, null, null, null, 0, 0, 0, null], "Webinar": [0, 1, 0.1236, 0.25, 0.0749, 0.0863, 0.0729, 0.0611, 0.1667, 0, 0.0714]};
-const SQL={};CH.forEach(c=>SQL[c]=BAL[c].map((b,i)=>RB[c][i]==null?0:Math.round(b*RB[c][i])));
+const MQL={"Contact Us": [23, 25, 17, 25, 19, 15, 50, 74, 65, 120, 67, 12], "Content Download": [363, 749, 740, 692, 292, 728, 1236, 720, 275, 1034, 337, 258], "Demo Request": [798, 548, 506, 517, 519, 429, 413, 503, 360, 367, 316, 246], "High Intent": [88, 91, 90, 180, 236, 215, 272, 239, 257, 252, 190, 12], "Newsletter Sign Up": [106, 102, 113, 124, 94, 95, 94, 91, 71, 109, 33, 12], "Non-SaaS": [3, 6, 3, 3, 4, 54, 52, 51, 37, 86, 37, 42], "Trade Show": [1, 82, 490, 690, 868, 88, 53, 52, 385, 55, 66, 29], "Unknown": [8, 13, 6, 6, 13, 3, 4, 20, 7, 3, 3, 0], "Webinar": [11, 166, 573, 9, 499, 269, 257, 173, 17, 37, 37, 31]}, BAL={"Contact Us": [5, 9, 10, 8, 3, 5, 15, 37, 32, 59, 38, 1], "Content Download": [204, 458, 393, 331, 132, 475, 710, 397, 160, 741, 253, 8], "Demo Request": [343, 274, 291, 273, 260, 245, 227, 298, 217, 242, 225, 127], "High Intent": [27, 28, 23, 27, 37, 46, 34, 20, 23, 41, 121, 1], "Newsletter Sign Up": [74, 62, 71, 83, 57, 66, 62, 44, 34, 72, 19, 4], "Non-SaaS": [1, 4, 3, 2, 0, 8, 8, 11, 6, 26, 9, 0], "Trade Show": [0, 9, 116, 242, 54, 16, 7, 7, 129, 15, 43, 2], "Unknown": [2, 3, 5, 3, 0, 2, 3, 4, 4, 2, 0, 0], "Webinar": [1, 1, 424, 4, 241, 134, 92, 129, 6, 9, 14, 2]}, SQL={"Contact Us": [5, 11, 9, 7, 2, 6, 15, 36, 30, 27, 17, 2], "Content Download": [26, 25, 39, 71, 19, 22, 28, 13, 6, 19, 14, 5], "Demo Request": [353, 250, 300, 259, 249, 280, 257, 306, 230, 145, 96, 94], "High Intent": [5, 4, 1, 5, 8, 4, 4, 2, 0, 3, 12, 0], "Newsletter Sign Up": [62, 53, 66, 69, 51, 62, 50, 44, 27, 31, 18, 0], "Non-SaaS": [1, 1, 3, 0, 1, 2, 1, 0, 0, 0, 0, 0], "Trade Show": [1, 9, 87, 202, 45, 24, 13, 5, 106, 7, 20, 3], "Unknown": [2, 6, 3, 1, 0, 2, 2, 2, 3, 1, 0, 0], "Webinar": [14, 3, 29, 27, 8, 25, 15, 7, 3, 2, 3, 2]};
 
-const st={from:0,to:8,sel:new Set(CH),trend:'a',trendCh:'All',heat:'a'};
+const st={from:0,to:10,sel:new Set(CH),trend:'m',trendCh:'All',heat:'a'};
 const pct=v=>v==null?'n/a':Math.round(v*100)+'%';
 const num=n=>Math.round(n).toLocaleString('en-US');
 const sum=(a,f,t)=>a.slice(f,t+1).reduce((x,y)=>x+(y||0),0);
 function stats(){return CH.filter(c=>st.sel.has(c)).map(c=>{
-  const f=st.from,t=st.to;let w=0,wa=0;
-  for(let i=f;i<=t;i++){if(RA[c][i]!=null){w+=MQL[c][i];wa+=RA[c][i]*MQL[c][i]}}
-  const mq=sum(MQL[c],f,t),bal=sum(BAL[c],f,t),sql=sum(SQL[c],f,t);
-  const a=w?wa/w:null,b=bal?sql/bal:null;
-  return{c,mq,bal,sql,a,b,e:(a!=null&&b!=null)?a*b:null}})}
+  const f=st.from,tt=st.to;
+  const mq=sum(MQL[c],f,tt),bal=sum(BAL[c],f,tt),sql=sum(SQL[c],f,tt);
+  const a=mq?bal/mq:null,b=bal?sql/bal:null;
+  return{c,mq,bal,sql,a,b,e:mq?sql/mq:null}})}
 
 // controls
 const fromS=document.getElementById('from'),toS=document.getElementById('to');
@@ -215,7 +220,7 @@ MONTHS.forEach((m,i)=>{fromS.add(new Option(m,i));toS.add(new Option(m,i))});
 fromS.onchange=()=>{st.from=+fromS.value;if(st.to<st.from)st.to=st.from;clearPreset();render()};
 toS.onchange=()=>{st.to=+toS.value;if(st.from>st.to)st.from=st.to;clearPreset();render()};
 function clearPreset(){document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('on'))}
-const PRE={mature:[0,8],all:[0,10],q3:[6,8],recent:[8,10]};
+const PRE={all:[0,10],ytd:[0,11],h1:[0,5],h2:[6,11],q3:[6,8],q4:[9,11]};
 document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{[st.from,st.to]=PRE[b.dataset.p];clearPreset();b.classList.add('on');render()});
 const chipBox=document.getElementById('chips');
 CH.forEach(c=>{const b=document.createElement('button');b.className='chip on';b.textContent=c;b.style.setProperty('--c',COLORS[c]);b.onclick=()=>{st.sel.has(c)?st.sel.delete(c):st.sel.add(c);b.classList.toggle('on');render()};chipBox.appendChild(b)});
@@ -227,20 +232,20 @@ const EMPTY='<p class="sub">Select at least one campaign source.</p>';
 
 // ---------- SVG quadrant ----------
 function quadrant(per){
-  const W=720,H=470,L=58,R=16,T=18,B=52,pw=W-L-R,ph=H-T-B,xmax=.7,ymin=-.1,ymax=1.05;
+  const W=720,H=470,L=58,R=16,T=18,B=52,pw=W-L-R,ph=H-T-B,xmax=.7,ymin=-.1,ymax=1.12;
   const X=v=>L+v/xmax*pw,Y=v=>T+(ymax-v)/(ymax-ymin)*ph;
   const maxS=Math.sqrt(Math.max(...per.map(r=>r.mq),1));
   let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Campaign quadrant chart">`;
-  for(let v=0;v<=1.001;v+=.25)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e4e7ec"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#5b6285">${Math.round(v*100)}%</text>`;
+  for(let v=0;v<=1.001;v+=.25)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e4e7ec"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#5b6285">${Math.round(v*100)}</text>`;
   for(let v=0;v<=xmax+.001;v+=.1)s+=`<line y1="${T}" y2="${H-B}" x1="${X(v)}" x2="${X(v)}" stroke="#eef0f4"/><text x="${X(v)}" y="${H-B+18}" text-anchor="middle" font-size="12" fill="#5b6285">${Math.round(v*100)}%</text>`;
   s+=`<line x1="${X(.35)}" x2="${X(.35)}" y1="${T}" y2="${H-B}" stroke="#b9bdc9" stroke-dasharray="6 4"/><line x1="${L}" x2="${W-R}" y1="${Y(.5)}" y2="${Y(.5)}" stroke="#b9bdc9" stroke-dasharray="6 4"/>`;
-  s+=`<g font-size="12" font-weight="700" fill="#141B4D" opacity=".35"><text x="${W-R-8}" y="${T+16}" text-anchor="end">STARS: engage and qualify</text><text x="${L+8}" y="${T+16}">HARD TO ENGAGE, STRONG WHEN THEY DO</text><text x="${W-R-8}" y="${Y(.5)+18}" text-anchor="end">LEAKY: accepted, then stall</text><text x="${L+8}" y="${Y(.5)+18}">LOW PRIORITY</text></g>`;
+  s+=`<g font-size="12" font-weight="700" fill="#141B4D" opacity=".35"><text x="${W-R-8}" y="${T+16}" text-anchor="end">STARS: accepted and booked</text><text x="${L+8}" y="${T+16}">HARD TO ENGAGE, STRONG WHEN THEY DO</text><text x="${W-R-8}" y="${Y(.5)+18}" text-anchor="end">LEAKY: accepted, then stall</text><text x="${L+8}" y="${Y(.5)+18}">LOW PRIORITY</text></g>`;
   s+=`<text x="${L+pw/2}" y="${H-8}" text-anchor="middle" font-size="13" font-weight="700" fill="#141B4D">Step 1: MQL to BAL (how many are accepted)</text>`;
-  s+=`<text transform="translate(14 ${T+ph/2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="#141B4D">Step 2: BAL to SQL (how many qualify)</text>`;
-  const LAB={'Webinar':'up','Content Download':'down','Unknown':'down','Demo Request':'down','Newsletter Sign Up':'left'};
+  s+=`<text transform="translate(14 ${T+ph/2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="#141B4D">Step 2: SQLs per 100 BALs</text>`;
+  const LAB={'High Intent':'left','Trade Show':'up','Webinar':'up','Content Download':'down','Unknown':'down','Demo Request':'up','Newsletter Sign Up':'down'};
   per.slice().sort((p,q)=>q.mq-p.mq).forEach(r=>{
-    const cx=X(Math.min(r.a,xmax)),cy=Y(r.b),rad=7+Math.sqrt(r.mq)/maxS*24,col=COLORS[r.c];
-    s+=`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${col}" fill-opacity=".8" stroke="#fff" stroke-width="2"><title>${r.c}: ${pct(r.a)} MQL to BAL, ${pct(r.b)} BAL to SQL, ${num(r.mq)} MQLs, about ${Math.round(r.e*100)} SQLs per 100 MQLs</title></circle>`;
+    const cx=X(Math.min(r.a,xmax)),cy=Y(Math.min(r.b,1.08)),rad=7+Math.sqrt(r.mq)/maxS*24,col=COLORS[r.c];
+    s+=`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${col}" fill-opacity=".8" stroke="#fff" stroke-width="2"><title>${r.c}: ${pct(r.a)} MQL to BAL, ${Math.round(r.b*100)} SQLs per 100 BALs, ${num(r.mq)} MQLs, ${Math.round(r.e*100)} SQLs per 100 MQLs</title></circle>`;
     const m=LAB[r.c];let tx=cx+rad+5,ty=cy+4,anc='start';
     if(m==='left'){tx=cx-rad-5;anc='end'}else if(m==='up'){tx=cx;ty=cy-rad-6;anc='middle'}else if(m==='down'){tx=cx;ty=cy+rad+15;anc='middle'}
     s+=`<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="13" font-weight="700" fill="#141B4D" stroke="#fff" stroke-width="3" paint-order="stroke">${r.c}</text>`;
@@ -251,13 +256,13 @@ function quadrant(per){
 // ---------- SVG grouped bar chart (same spot the line chart used) ----------
 function barChart(m){
   const W=900,H=340,L=54,R=10,T=16,B=34,pw=W-L-R,ph=H-T-B;
-  const isRate=(m==='a'||m==='b');
+  const isRate=false;
   const single=st.trendCh!=='All';
-  const series=(single?[st.trendCh]:CH.filter(c=>st.sel.has(c))).map(c=>({c,v:m==='a'?RA[c]:m==='b'?RB[c]:m==='m'?MQL[c]:SQL[c]}));
+  const series=(single?[st.trendCh]:CH.filter(c=>st.sel.has(c))).map(c=>({c,v:m==='m'?MQL[c]:m==='l'?BAL[c]:SQL[c]}));
   let ymax=1;
   if(isRate&&single){const mx=Math.max(...series[0].v.map(y=>y||0),.01)*1.15;ymax=[.1,.2,.25,.4,.5,.75,1].find(n=>n>=mx)||1}
   if(!isRate){ymax=Math.max(...series.flatMap(x=>x.v.map(y=>y||0)),1);const p=Math.pow(10,Math.floor(Math.log10(ymax)));ymax=Math.ceil(ymax/p*2)/2*p}
-  const slot=pw/11,gw=slot*.86,bw=gw/series.length,Y=v=>T+(1-v/ymax)*ph,labels=series.length<=3;
+  const slot=pw/MONTHS.length,gw=slot*.86,bw=gw/series.length,Y=v=>T+(1-v/ymax)*ph,labels=series.length<=3;
   let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly trend bar chart">`;
   for(let k=0;k<=4;k++){const g=ymax*k/4;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(g)}" y2="${Y(g)}" stroke="#e4e7ec"/><text x="${L-8}" y="${Y(g)+4}" text-anchor="end" font-size="12" fill="#5b6285">${isRate?Math.round(g*100)+'%':num(g)}</text>`}
   MONTHS.forEach((mo,i)=>{
@@ -277,7 +282,7 @@ function barChart(m){
 
 function bars(id,key,color,fmt){
   const s=stats().filter(r=>r[key]!=null&&r.mq>0).sort((p,q)=>q[key]-p[key]);
-  document.getElementById(id).innerHTML=s.length?s.map(r=>`<div class="row"><div class="nm">${r.c}</div><div class="bar"><i style="width:${Math.max(r[key]*100,0)}%;background:${color(r[key])}"></i><em style="color:#000">${pct(r[key])}</em></div></div>`).join(''):EMPTY;
+  document.getElementById(id).innerHTML=s.length?s.map(r=>`<div class="row"><div class="nm">${r.c}</div><div class="bar"><i style="width:${Math.min(Math.max(r[key]*100,0),100)}%;background:${color(r[key])}"></i><em style="color:#000">${fmt(r[key])}</em></div></div>`).join(''):EMPTY;
 }
 
 function render(){
@@ -290,18 +295,18 @@ function render(){
     const topSql=per.slice().sort((p,q)=>q.sql-p.sql)[0];
     const cand=per.filter(r=>r.mq>=200);const bestE=(cand.length?cand:per).slice().sort((p,q)=>q.e-p.e)[0];
     const leak=per.slice().sort((p,q)=>(q.bal-q.sql)-(p.bal-p.sql))[0];
-    kp.innerHTML=`<div class="kpi"><small>Most SQLs created</small><b>${topSql.c}</b><span>about ${num(topSql.sql)} SQLs, ${pct(topSql.sql/tSQL)} of the total</span></div>
+    kp.innerHTML=`<div class="kpi"><small>Most SQLs created</small><b>${topSql.c}</b><span>${num(topSql.sql)} SQLs, ${pct(topSql.sql/tSQL)} of the total</span></div>
     <div class="kpi"><small>Best yield per lead</small><b>${bestE.c}</b><span>${Math.round(bestE.e*100)} SQLs per 100 MQLs (sources with 200+ MQLs)</span></div>
-    <div class="kpi warn"><small>Biggest drop-off after BAL</small><b>${leak.c}</b><span>${num(leak.bal)} BALs, only about ${num(leak.sql)} became SQLs (${pct(leak.b)})</span></div>
-    <div class="kpi"><small>Overall</small><b>${Math.round(tSQL/tMQL*100)} SQLs per 100 MQLs</b><span>${num(tMQL)} MQLs, ${num(tBAL)} BALs, about ${num(tSQL)} SQLs</span></div>`;
+    <div class="kpi warn"><small>Biggest drop-off after BAL</small><b>${leak.c}</b><span>${num(leak.bal)} BALs, only ${num(leak.sql)} SQLs (${Math.round(leak.b*100)} per 100 BALs)</span></div>
+    <div class="kpi"><small>Overall</small><b>${Math.round(tSQL/tMQL*100)} SQLs per 100 MQLs</b><span>${num(tMQL)} MQLs, ${num(tBAL)} BALs, ${num(tSQL)} SQLs</span></div>`;
   } else kp.innerHTML='';
   // funnel
   document.getElementById('funnel').innerHTML=tMQL?`
    <div class="fstep"><div class="lab">MQLs<small>Marketing qualified</small></div><div class="fbar" style="width:100%;background:#141B4D">${num(tMQL)}</div></div>
-   <div class="fconv">${pct(tBAL/tMQL)} become BALs</div>
+   <div class="fconv">${pct(tBAL/tMQL)} of MQLs become BALs</div>
    <div class="fstep"><div class="lab">BALs<small>Accepted by Sales Development</small></div><div class="fbar" style="width:${Math.max(tBAL/tMQL*100,8)}%;background:#009CB6">${num(tBAL)}</div></div>
    <div class="fconv">${tBAL?pct(tSQL/tBAL):'n/a'} of BALs become SQLs</div>
-   <div class="fstep"><div class="lab">SQLs (estimated)<small>Qualified opportunities</small></div><div class="fbar" style="width:${Math.max(tSQL/tMQL*100,8)}%;background:#DE754C">${num(tSQL)}</div></div>`:EMPTY;
+   <div class="fstep"><div class="lab">SQLs<small>Sales meeting booked</small></div><div class="fbar" style="width:${Math.max(tSQL/tMQL*100,8)}%;background:#DE754C">${num(tSQL)}</div></div>`:EMPTY;
   // quadrant
   document.getElementById('quad').innerHTML=per.length?quadrant(per):EMPTY;
   // effort vs payoff
@@ -310,12 +315,12 @@ function render(){
     return `<div class="row"><div class="nm">${r.c}</div><div><div class="bar thin"><i style="width:${bs*100}%;background:#DE754C"></i><em style="color:${bs>.9?'#fff':'#141B4D'}">${pct(bs)} of BALs</em></div><div class="bar thin"><i style="width:${qs*100}%;background:#009CB6"></i><em style="color:${qs>.9?'#fff':'#141B4D'}">${pct(qs)} of SQLs</em></div></div></div>`}).join(''):EMPTY;
   // per 100
   document.getElementById('per100').innerHTML=per.length?per.slice().sort((p,q)=>q.e-p.e).map(r=>{
-    const q=r.e*100,b=r.a*(1-r.b)*100,n=(1-r.a)*100;
+    const q=Math.min(r.e,r.a)*100,b=Math.max(r.a-r.e,0)*100,n=(1-r.a)*100;
     return `<div class="row" style="grid-template-columns:130px 1fr 90px"><div class="nm">${r.c}</div>
     <div class="stack"><div style="width:${q}%;background:#009CB6">${q>=6?Math.round(q):''}</div><div style="width:${b}%;background:#DE754C">${b>=6?Math.round(b):''}</div><div style="width:${n}%;background:#D0D0CE;color:#141B4D">${n>=6?Math.round(n):''}</div></div>
-    <div style="font-weight:700;font-size:13px">${Math.round(q)} SQLs</div></div>`}).join(''):EMPTY;
-  bars('rankA','a',v=>v>=.4?'#009CB6':v>=.25?'#65AEC1':'#D0D0CE');
-  bars('rankB','b',v=>v>=.7?'#009CB6':v>=.3?'#FFC658':'#DE754C');
+    <div style="font-weight:700;font-size:13px">${Math.round(r.e*100)} SQLs</div></div>`}).join(''):EMPTY;
+  bars('rankA','a',v=>v>=.4?'#009CB6':v>=.25?'#65AEC1':'#D0D0CE',pct);
+  bars('rankB','b',v=>v>=.7?'#009CB6':v>=.3?'#FFC658':'#DE754C',v=>Math.round(v*100));
   // trend
   const tc=document.getElementById('trendCh');
   tc.innerHTML=['All',...CH].map(c=>`<button data-c="${c}" class="${st.trendCh===c?'on':''}" ${c!=='All'?`style="--tc:${COLORS[c]}"`:''}>${c==='All'?'All campaigns':c}</button>`).join('');
@@ -324,7 +329,8 @@ function render(){
   document.getElementById('trend').innerHTML=shown.length?barChart(st.trend):EMPTY;
   document.getElementById('trendLegend').innerHTML=single?'':shown.map(c=>`<span style="--k:${COLORS[c]}">${c}</span>`).join('');
   // heat
-  const src={a:RA,b:RB,m:MQL,l:BAL,q:SQL}[st.heat],isRate=st.heat==='a'||st.heat==='b';
+  const ratio=(n,d)=>CH.reduce((o,c)=>(o[c]=n[c].map((v,i)=>d[c][i]>0?v/d[c][i]:null),o),{});
+  const src={a:ratio(BAL,MQL),b:ratio(SQL,BAL),m:MQL,l:BAL,q:SQL}[st.heat],isRate=st.heat==='a'||st.heat==='b';
   const sel=CH.filter(c=>st.sel.has(c));
   let h='<table class="heat"><tr><th></th>'+MONTHS.map((m,i)=>`<th style="${i>=st.from&&i<=st.to?'color:#141B4D':'opacity:.45'}">${m}</th>`).join('')+'<th>Period</th></tr>';
   sel.forEach(c=>{
@@ -333,7 +339,7 @@ function render(){
     if(isRate){const st_=stats().find(r=>r.c===c);tot=st.heat==='a'?pct(st_.a):pct(st_.b)}else tot=num(sum(row,st.from,st.to));
     h+=`<tr><td class="rl">${c}</td>`+row.map((v,i)=>{const dim=(i<st.from||i>st.to)?'opacity:.4;':'';
       if(v==null||(!isRate&&v===0&&MQL[c][i]===0))return `<td style="${dim}background:#f0f2f5;color:#aaa">-</td>`;
-      const f=isRate?v:Math.sqrt(v/mx);
+      const f=isRate?Math.min(v,1):Math.sqrt(v/mx);
       return `<td style="${dim}background:rgba(0,156,182,${(.08+f*.92).toFixed(2)});color:${f>.55?'#fff':'#141B4D'}">${isRate?pct(v):num(v)}</td>`}).join('')+`<td style="font-weight:800">${tot}</td></tr>`});
   document.getElementById('heat').innerHTML=sel.length?h+'</table>':EMPTY;
 }
